@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrandStay — Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #0d0b08;
+        --sidebar: #090705;
+        --gold: #c9a84c;
+        --cream: #ede8df;
+        --muted: rgba(237, 232, 223, 0.08);
+        --border: rgba(201, 168, 76, 0.15);
+      }
+      html,
+      body {
+        height: 100%;
+        background: var(--bg);
+        color: var(--cream);
+        font-family: "Outfit", system-ui, Arial;
+      }
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      /* SIDEBAR */
+      .sidebar {
+        width: 240px;
+        background: linear-gradient(180deg, var(--sidebar), #0b0907);
+        padding: 28px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .brand {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 26px;
+        color: var(--gold);
+        margin-bottom: 24px;
+        padding: 0 8px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: var(--cream);
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        font-family: "Outfit", sans-serif;
+        font-size: 14px;
+        opacity: 0.8;
+        transition: all 0.18s;
+      }
+      .nav-item:hover {
+        background: rgba(201, 168, 76, 0.1);
+        opacity: 1;
+        transform: translateX(4px);
+      }
+      .nav-item.active {
+        background: rgba(201, 168, 76, 0.15);
+        color: var(--gold);
+        opacity: 1;
+      }
+      .nav-icon {
+        font-size: 17px;
+        width: 20px;
+        text-align: center;
+      }
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 16px;
+      }
+      .logout-btn {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(237, 232, 223, 0.08);
+        color: var(--cream);
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        font-size: 14px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s;
+      }
+      .logout-btn:hover {
+        background: rgba(220, 50, 50, 0.1);
+        border-color: rgba(220, 50, 50, 0.2);
+        color: #f87171;
+      }
+      /* MAIN */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .topbar {
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--gold), #f0d68a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2b1f04;
+        font-weight: 700;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 18px;
+      }
+      .welcome {
+        font-size: 14px;
+        color: rgba(237, 232, 223, 0.7);
+      }
+      .welcome strong {
+        color: var(--gold);
+      }
+      .top-btns {
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        padding: 9px 18px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--cream);
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        transition: all 0.2s;
+      }
+      .btn:hover {
+        background: rgba(201, 168, 76, 0.08);
+      }
+      .btn-gold {
+        background: linear-gradient(90deg, var(--gold), #e1c977);
+        color: #1c1306;
+        border: none;
+        font-weight: 600;
+      }
+      .btn-gold:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+      /* CONTENT */
+      .content {
+        flex: 1;
+        padding: 24px 28px;
+        overflow-y: auto;
+      }
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+      .section-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 26px;
+        color: var(--gold);
+        margin-bottom: 20px;
+      }
+      /* CARDS */
+      .stat-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .stat-card h4 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba(237, 232, 223, 0.5);
+        margin-bottom: 10px;
+      }
+      .stat-card .num {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 32px;
+        color: var(--gold);
+      }
+      .quick-btns {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      /* ROOMS */
+      .rooms-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .room-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .room-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      }
+      .room-banner {
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        background: rgba(201, 168, 76, 0.06);
+      }
+      .room-body {
+        padding: 16px;
+      }
+      .room-name {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .room-price {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 22px;
+        color: var(--gold);
+        margin-bottom: 10px;
+      }
+      .room-price span {
+        font-size: 13px;
+        color: rgba(237, 232, 223, 0.5);
+        font-family: "Outfit", sans-serif;
+      }
+      .tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .tag {
+        background: rgba(237, 232, 223, 0.06);
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        color: rgba(237, 232, 223, 0.7);
+      }
+      /* BOOK FORM */
+      .book-grid {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 20px;
+        align-items: start;
+      }
+      .form-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba(237, 232, 223, 0.5);
+        margin-bottom: 7px;
+      }
+      select,
+      input[type="date"],
+      input[type="number"],
+      textarea {
+        width: 100%;
+        padding: 11px 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1.5px solid rgba(201, 168, 76, 0.2);
+        border-radius: 8px;
+        color: var(--cream);
+        font-family: "Outfit", sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      select:focus,
+      input:focus,
+      textarea:focus {
+        border-color: var(--gold);
+      }
+      select option {
+        background: #1a1410;
+        color: var(--cream);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+      .summary-card {
+        background: linear-gradient(
+          135deg,
+          rgba(201, 168, 76, 0.08),
+          rgba(201, 168, 76, 0.04)
+        );
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        position: sticky;
+        top: 0;
+      }
+      .summary-card h3 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 20px;
+        color: var(--gold);
+        margin-bottom: 16px;
+      }
+      .sum-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 14px;
+      }
+      .sum-row:last-child {
+        border: none;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--gold);
+      }
+      /* ALERT */
+      .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      .alert.show {
+        display: block;
+      }
+      .alert-success {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        color: #4ade80;
+      }
+      .alert-error {
+        background: rgba(220, 50, 50, 0.1);
+        border: 1px solid rgba(220, 50, 50, 0.25);
+        color: #f87171;
+      }
+      /* TABLE */
+      .table-wrap {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(237, 232, 223, 0.4);
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 13px 16px;
+        font-size: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      tr:last-child td {
+        border: none;
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      /* BADGE */
+      .badge {
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .badge-green {
+        background: rgba(34, 197, 94, 0.12);
+        color: #4ade80;
+      }
+      .badge-gold {
+        background: rgba(201, 168, 76, 0.12);
+        color: var(--gold);
+      }
+      .badge-red {
+        background: rgba(220, 50, 50, 0.12);
+        color: #f87171;
+      }
+      /* QUERIES */
+      .query-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .query-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .query-subject {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .query-msg {
+        font-size: 13px;
+        color: rgba(237, 232, 223, 0.7);
+        line-height: 1.6;
+        margin-bottom: 8px;
+      }
+      .query-reply {
+        background: rgba(34, 197, 94, 0.06);
+        border-left: 3px solid #4ade80;
+        border-radius: 0 8px 8px 0;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #4ade80;
+        margin-top: 8px;
+      }
+      /* PROFILE */
+      .profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold), #f0d68a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2b1f04;
+        font-weight: 700;
+        font-size: 28px;
+        margin-bottom: 16px;
+      }
+      .profile-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        max-width: 420px;
+      }
+      .profile-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 14px;
+      }
+      .profile-row:last-child {
+        border: none;
+      }
+      .profile-row span:first-child {
+        color: rgba(237, 232, 223, 0.5);
+      }
+      /* SPINNER */
+      .spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(201, 168, 76, 0.2);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 900px) {
+        .sidebar {
+          display: none;
+        }
+        .rooms-grid,
+        .book-grid,
+        .stat-row {
+          grid-template-columns: 1fr;
+        }
+        .content {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">GrandStay</div>
+        <button class="nav-item active" onclick="showSection('overview', this)">
+          <span class="nav-icon">🏩</span>Overview
+        </button>
+        <button class="nav-item" onclick="showSection('browse', this)">
+          <span class="nav-icon">🛏️</span>Browse Rooms
+        </button>
+        <button class="nav-item" onclick="showSection('book', this)">
+          <span class="nav-icon">📝</span>Book a Room
+        </button>
+        <button class="nav-item" onclick="showSection('bookings', this)">
+          <span class="nav-icon">📅</span>My Bookings
+        </button>
+        <button class="nav-item" onclick="showSection('queries', this)">
+          <span class="nav-icon">❓</span>My Queries
+        </button>
+        <button class="nav-item" onclick="showSection('profile', this)">
+          <span class="nav-icon">👤</span>Profile
+        </button>
+        <div class="sidebar-footer">
+          <button class="logout-btn" onclick="doLogout()">
+            <span class="nav-icon">🚪</span>Logout
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="main">
+        <div class="topbar">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <div class="logo-mark">G</div>
+            <div>
+              <div class="welcome">
+                Welcome back, <strong id="userName">Guest</strong>
+              </div>
+              <div style="font-size: 12px; color: rgba(237, 232, 223, 0.4)">
+                Member dashboard
+              </div>
+            </div>
+          </div>
+          <div class="top-btns">
+            <button class="btn" onclick="showSection('queries', null)">
+              ✉️ Submit Query
+            </button>
+            <button class="btn btn-gold" onclick="showSection('book', null)">
+              Book a Room
+            </button>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- OVERVIEW -->
+          <div id="sec-overview" class="section active">
+            <div class="section-title">Overview</div>
+            <div class="stat-row">
+              <div class="stat-card">
+                <h4>Total Bookings</h4>
+                <div class="num" id="statTotal">—</div>
+              </div>
+              <div class="stat-card">
+                <h4>Confirmed</h4>
+                <div class="num" id="statActive">—</div>
+              </div>
+              <div class="stat-card">
+                <h4>Open Queries</h4>
+                <div class="num" id="statQueries">—</div>
+              </div>
+            </div>
+            <div class="quick-btns">
+              <button class="btn btn-gold" onclick="showSection('book', null)">
+                📝 Book a Room
+              </button>
+              <button class="btn" onclick="showSection('bookings', null)">
+                📅 My Bookings
+              </button>
+              <button class="btn" onclick="showSection('queries', null)">
+                ❓ Submit Query
+              </button>
+            </div>
+          </div>
+
+          <!-- BROWSE -->
+          <div id="sec-browse" class="section">
+            <div class="section-title">Browse Rooms</div>
+            <div class="rooms-grid">
+              <div class="room-card">
+                <div class="room-banner">🛏️</div>
+                <div class="room-body">
+                  <div class="room-name">Standard Room</div>
+                  <div class="room-price">₹2,500 <span>/night</span></div>
+                  <div class="tags">
+                    <span class="tag">1-2 Guests</span
+                    ><span class="tag">City View</span
+                    ><span class="tag">WiFi</span>
+                  </div>
+                  <button
+                    class="btn btn-gold"
+                    style="width: 100%"
+                    onclick="selectRoom('Standard Room', '2500')"
+                  >
+                    Book Now
+                  </button>
+                </div>
+              </div>
+              <div class="room-card">
+                <div class="room-banner">🛎️</div>
+                <div class="room-body">
+                  <div class="room-name">Deluxe Room</div>
+                  <div class="room-price">₹4,200 <span>/night</span></div>
+                  <div class="tags">
+                    <span class="tag">2 Guests</span
+                    ><span class="tag">Sea View</span
+                    ><span class="tag">Breakfast</span>
+                  </div>
+                  <button
+                    class="btn btn-gold"
+                    style="width: 100%"
+                    onclick="selectRoom('Deluxe Room', '4200')"
+                  >
+                    Book Now
+                  </button>
+                </div>
+              </div>
+              <div class="room-card">
+                <div class="room-banner">🏰</div>
+                <div class="room-body">
+                  <div class="room-name">Presidential Suite</div>
+                  <div class="room-price">₹9,800 <span>/night</span></div>
+                  <div class="tags">
+                    <span class="tag">4 Guests</span
+                    ><span class="tag">Panoramic</span
+                    ><span class="tag">Butler</span>
+                  </div>
+                  <button
+                    class="btn btn-gold"
+                    style="width: 100%"
+                    onclick="selectRoom('Presidential Suite', '9800')"
+                  >
+                    Book Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOOK -->
+          <div id="sec-book" class="section">
+            <div class="section-title">Book a Room</div>
+            <div id="book-alert" class="alert"></div>
+            <div class="book-grid">
+              <div class="form-card">
+                <div class="form-group">
+                  <label class="form-label">Room Type</label>
+                  <select id="roomSelect" onchange="updateSummary()">
+                    <option value="Standard Room" data-price="2500">
+                      Standard Room — ₹2,500/night
+                    </option>
+                    <option value="Deluxe Room" data-price="4200">
+                      Deluxe Room — ₹4,200/night
+                    </option>
+                    <option value="Presidential Suite" data-price="9800">
+                      Presidential Suite — ₹9,800/night
+                    </option>
+                  </select>
+                </div>
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 14px;
+                  "
+                >
+                  <div class="form-group">
+                    <label class="form-label">Check-in</label>
+                    <input
+                      type="date"
+                      id="checkin"
+                      onchange="updateSummary()"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Check-out</label>
+                    <input
+                      type="date"
+                      id="checkout"
+                      onchange="updateSummary()"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Guests</label>
+                  <select id="guests">
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Special Requests</label>
+                  <textarea
+                    id="special"
+                    placeholder="Early check-in, extra pillows..."
+                  ></textarea>
+                </div>
+                <button
+                  class="btn btn-gold"
+                  id="bookBtn"
+                  type="button"
+                  onclick="doBooking()"
+                  style="width: 100%; padding: 13px"
+                >
+                  Confirm Booking
+                </button>
+              </div>
+              <div class="summary-card">
+                <h3>Booking Summary</h3>
+                <div class="sum-row">
+                  <span>Room</span><span id="sumRoom">Standard Room</span>
+                </div>
+                <div class="sum-row">
+                  <span>Check-in</span><span id="sumCheckin">—</span>
+                </div>
+                <div class="sum-row">
+                  <span>Check-out</span><span id="sumCheckout">—</span>
+                </div>
+                <div class="sum-row">
+                  <span>Nights</span><span id="sumNights">—</span>
+                </div>
+                <div class="sum-row">
+                  <span>Per night</span><span id="sumPrice">₹2,500</span>
+                </div>
+                <div class="sum-row">
+                  <span>Total</span><span id="sumTotal">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MY BOOKINGS -->
+          <div id="sec-bookings" class="section">
+            <div class="section-title">My Bookings</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTbody">
+                  <tr>
+                    <td
+                      colspan="6"
+                      style="
+                        text-align: center;
+                        padding: 32px;
+                        color: rgba(237, 232, 223, 0.4);
+                      "
+                    >
+                      Loading...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- QUERIES -->
+          <div id="sec-queries" class="section">
+            <div class="section-title">My Queries</div>
+            <div id="query-alert" class="alert"></div>
+            <div
+              class="form-card"
+              style="max-width: 560px; margin-bottom: 24px"
+            >
+              <div class="form-group">
+                <label class="form-label">Subject</label>
+                <select id="qSubject">
+                  <option>Room Complaint</option>
+                  <option>Billing Issue</option>
+                  <option>Extra Amenities</option>
+                  <option>Check-in / Check-out</option>
+                  <option>General Enquiry</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Message</label>
+                <textarea
+                  id="qMessage"
+                  placeholder="Describe your query in detail..."
+                ></textarea>
+              </div>
+              <button
+                class="btn btn-gold"
+                type="button"
+                onclick="doQuery()"
+                style="width: 100%; padding: 13px"
+              >
+                Submit Query
+              </button>
+            </div>
+            <div id="queriesList"></div>
+          </div>
+
+          <!-- PROFILE -->
+          <div id="sec-profile" class="section">
+            <div class="section-title">My Profile</div>
+            <div class="profile-card">
+              <div class="profile-avatar" id="profileAvatar">G</div>
+              <div class="profile-row">
+                <span>Name</span><span id="profileName">—</span>
+              </div>
+              <div class="profile-row">
+                <span>Email</span><span id="profileEmail">—</span>
+              </div>
+              <div class="profile-row">
+                <span>Phone</span><span id="profilePhone">—</span>
+              </div>
+              <div class="profile-row">
+                <span>Role</span
+                ><span
+                  ><span class="badge badge-gold" id="profileRole"
+                    >Guest</span
+                  ></span
+                >
+              </div>
+              <div class="profile-row">
+                <span>Member Since</span><span id="profileJoined">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAIN SCRIPT — UI logic -->
+    <script>
+      function showSection(id, btn) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById("sec-" + id).classList.add("active");
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((b) => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        if (id === "bookings") loadBookings();
+        if (id === "queries") loadQueries();
+        if (id === "overview") loadStats();
+      }
+
+      function updateSummary() {
+        const sel = document.getElementById("roomSelect");
+        const price = Number(sel.selectedOptions[0]?.dataset.price || 0);
+        const ci = document.getElementById("checkin").value;
+        const co = document.getElementById("checkout").value;
+        const nights =
+          ci && co
+            ? Math.max(0, Math.round((new Date(co) - new Date(ci)) / 86400000))
+            : 0;
+        document.getElementById("sumRoom").textContent = sel.value;
+        document.getElementById("sumPrice").textContent =
+          "₹" + price.toLocaleString();
+        document.getElementById("sumCheckin").textContent = ci || "—";
+        document.getElementById("sumCheckout").textContent = co || "—";
+        document.getElementById("sumNights").textContent = nights || "—";
+        document.getElementById("sumTotal").textContent = nights
+          ? "₹" + (price * nights).toLocaleString()
+          : "—";
+      }
+
+      function selectRoom(name, price) {
+        const sel = document.getElementById("roomSelect");
+        for (let o of sel.options) {
+          if (o.value === name) {
+            sel.value = name;
+            break;
+          }
+        }
+        showSection("book", null);
+        document.querySelectorAll(".nav-item").forEach((b) => {
+          if (b.textContent.includes("Book a Room")) b.classList.add("active");
+        });
+        updateSummary();
+      }
+
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        el.className = "alert alert-" + type + " show";
+        el.textContent = msg;
+      }
+
+      function loadUser() {
+        try {
+          const u = JSON.parse(localStorage.getItem("currentUser") || "null");
+          if (!u) return;
+          const initials = u.name
+            ? u.name
+                .split(" ")
+                .map((s) => s[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase()
+            : "G";
+          document.getElementById("userName").textContent =
+            u.name || u.email || "Guest";
+          document.getElementById("profileName").textContent = u.name || "—";
+          document.getElementById("profileEmail").textContent = u.email || "—";
+          document.getElementById("profilePhone").textContent = u.phone || "—";
+          document.getElementById("profileRole").textContent =
+            u.role || "guest";
+          document.getElementById("profileJoined").textContent =
+            u.createdAt || "—";
+          document.getElementById("profileAvatar").textContent = initials;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // Placeholders — overwritten by module below
+      window.doBooking = function () {
+        alert("Firebase still loading, wait 1 second.");
+      };
+      window.doQuery = function () {
+        alert("Firebase still loading, wait 1 second.");
+      };
+      window.loadBookings = function () {
+        document.getElementById("bookingsTbody").innerHTML =
+          '<tr><td colspan="6" style="text-align:center;padding:24px;color:rgba(237,232,223,0.4)">Loading...</td></tr>';
+      };
+      window.loadQueries = function () {
+        document.getElementById("queriesList").innerHTML =
+          '<p style="color:rgba(237,232,223,0.4)">Loading...</p>';
+      };
+      window.loadStats = function () {};
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadUser();
+        updateSummary();
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("checkin").min = today;
+        document.getElementById("checkout").min = today;
+      });
+    </script>
+
+    <!-- MODULE SCRIPT — Firebase -->
+    <script type="module">
+      import {
+        initializeApp,
+        getApps,
+      } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+      import {
+        getAuth,
+        signOut,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs,
+        query,
+        where,
+        orderBy,
+        doc,
+        getDoc,
+      } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB9XlboSYCC8MkUPlxI99jdiFedNqyy9Ig",
+        authDomain: "hotel-management-fc2c3.firebaseapp.com",
+        projectId: "hotel-management-fc2c3",
+        storageBucket: "hotel-management-fc2c3.firebasestorage.app",
+        messagingSenderId: "1033486724021",
+        appId: "1:1033486724021:web:00c9a8d77f6bd2cf6447fc",
+      };
+
+      const app = getApps().length
+        ? getApps()[0]
+        : initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      // Get current user uid
+      function getUID() {
+        if (auth.currentUser) return auth.currentUser.uid;
+        try {
+          const u = JSON.parse(localStorage.getItem("currentUser") || "null");
+          return u?.uid || null;
+        } catch {
+          return null;
+        }
+      }
+      function getUserName() {
+        try {
+          const u = JSON.parse(localStorage.getItem("currentUser") || "null");
+          return u?.name || u?.email || "Guest";
+        } catch {
+          return "Guest";
+        }
+      }
+
+      // ── AUTH GUARD ──
+      onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          window.location.href = "login.html";
+        }
+      });
+
+      // ── LOGOUT ──
+      window.doLogout = async function () {
+        await signOut(auth);
+        localStorage.removeItem("currentUser");
+        window.location.href = "login.html";
+      };
+
+      // ── BOOK ROOM ──
+      window.doBooking = async function () {
+        const uid = getUID();
+        if (!uid) {
+          showAlert("book-alert", "error", "You must be logged in.");
+          return;
+        }
+
+        const sel = document.getElementById("roomSelect");
+        const room = sel.value;
+        const price = Number(sel.selectedOptions[0]?.dataset.price || 0);
+        const checkin = document.getElementById("checkin").value;
+        const checkout = document.getElementById("checkout").value;
+        const guests = document.getElementById("guests").value;
+        const special = document.getElementById("special").value;
+
+        if (!checkin || !checkout) {
+          showAlert(
+            "book-alert",
+            "error",
+            "Please select check-in and check-out dates.",
+          );
+          return;
+        }
+        if (new Date(checkout) <= new Date(checkin)) {
+          showAlert("book-alert", "error", "Check-out must be after check-in.");
+          return;
+        }
+
+        const nights = Math.round(
+          (new Date(checkout) - new Date(checkin)) / 86400000,
+        );
+        const total = price * nights;
+
+        const btn = document.getElementById("bookBtn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>Confirming...';
+
+        try {
+          const ref = await addDoc(collection(db, "bookings"), {
+            userId: uid,
+            userName: getUserName(),
+            roomType: room,
+            checkIn: checkin,
+            checkOut: checkout,
+            nights: nights,
+            pricePerNight: price,
+            totalAmount: total,
+            guests: guests,
+            specialRequests: special,
+            status: "Confirmed",
+            createdAt: new Date(),
+          });
+          showAlert(
+            "book-alert",
+            "success",
+            `✅ Booking confirmed! ID: ${ref.id} | Total: ₹${total.toLocaleString()}`,
+          );
+          document.getElementById("checkin").value = "";
+          document.getElementById("checkout").value = "";
+          document.getElementById("special").value = "";
+          updateSummary();
+        } catch (err) {
+          console.error(err);
+          showAlert("book-alert", "error", "Error: " + err.message);
+        }
+        btn.disabled = false;
+        btn.innerHTML = "Confirm Booking";
+      };
+
+      // ── LOAD BOOKINGS ──
+      window.loadBookings = async function () {
+        const tbody = document.getElementById("bookingsTbody");
+        tbody.innerHTML =
+          '<tr><td colspan="6" style="text-align:center;padding:24px;color:rgba(237,232,223,0.4)"><span class="spinner"></span>Loading...</td></tr>';
+        const uid = getUID();
+        if (!uid) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;padding:24px">Please log in.</td></tr>';
+          return;
+        }
+        try {
+          // Try ordered query first, fall back if index missing
+          let snap;
+          try {
+            snap = await getDocs(
+              query(
+                collection(db, "bookings"),
+                where("userId", "==", uid),
+                orderBy("createdAt", "desc"),
+              ),
+            );
+          } catch {
+            snap = await getDocs(
+              query(collection(db, "bookings"), where("userId", "==", uid)),
+            );
+          }
+          if (snap.empty) {
+            tbody.innerHTML =
+              '<tr><td colspan="6" style="text-align:center;padding:32px;color:rgba(237,232,223,0.4)">No bookings yet. <a href="#" onclick="showSection(\'book\',null);return false" style="color:var(--gold)">Book your first room →</a></td></tr>';
+            return;
+          }
+          tbody.innerHTML = "";
+          snap.forEach((d) => {
+            const b = d.data();
+            const statusClass =
+              b.status === "Confirmed"
+                ? "badge-green"
+                : b.status === "Cancelled"
+                  ? "badge-red"
+                  : "badge-gold";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td style="font-size:12px;color:rgba(237,232,223,0.5)">${d.id.slice(0, 8)}…</td>
+        <td><strong>${b.roomType || "—"}</strong></td>
+        <td>${b.checkIn || "—"}</td>
+        <td>${b.checkOut || "—"}</td>
+        <td><strong>₹${(b.totalAmount || 0).toLocaleString()}</strong></td>
+        <td><span class="badge ${statusClass}">${b.status || "—"}</span></td>`;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = `<tr><td colspan="6" style="color:#F87171;padding:16px">Error: ${err.message}</td></tr>`;
+        }
+      };
+
+      // ── SUBMIT QUERY ──
+      window.doQuery = async function () {
+        const uid = getUID();
+        if (!uid) {
+          showAlert("query-alert", "error", "You must be logged in.");
+          return;
+        }
+        const subject = document.getElementById("qSubject").value;
+        const message = document.getElementById("qMessage").value.trim();
+        if (!message) {
+          showAlert("query-alert", "error", "Please write a message.");
+          return;
+        }
+        try {
+          await addDoc(collection(db, "queries"), {
+            userId: uid,
+            userName: getUserName(),
+            subject,
+            message,
+            reply: null,
+            status: "Open",
+            createdAt: new Date(),
+          });
+          showAlert(
+            "query-alert",
+            "success",
+            "✅ Query submitted successfully!",
+          );
+          document.getElementById("qMessage").value = "";
+          loadQueries();
+        } catch (err) {
+          console.error(err);
+          showAlert("query-alert", "error", "Error: " + err.message);
+        }
+      };
+
+      // ── LOAD QUERIES ──
+      window.loadQueries = async function () {
+        const el = document.getElementById("queriesList");
+        el.innerHTML =
+          '<p style="color:rgba(237,232,223,0.4)"><span class="spinner"></span>Loading...</p>';
+        const uid = getUID();
+        if (!uid) {
+          el.innerHTML = "<p>Please log in.</p>";
+          return;
+        }
+        try {
+          let snap;
+          try {
+            snap = await getDocs(
+              query(
+                collection(db, "queries"),
+                where("userId", "==", uid),
+                orderBy("createdAt", "desc"),
+              ),
+            );
+          } catch {
+            snap = await getDocs(
+              query(collection(db, "queries"), where("userId", "==", uid)),
+            );
+          }
+          if (snap.empty) {
+            el.innerHTML =
+              '<p style="color:rgba(237,232,223,0.4)">No queries yet.</p>';
+            return;
+          }
+          el.innerHTML = "";
+          snap.forEach((d) => {
+            const q = d.data();
+            const statusClass =
+              q.status === "Open" ? "badge-gold" : "badge-green";
+            const div = document.createElement("div");
+            div.className = "query-card";
+            div.innerHTML = `
+        <div class="query-head">
+          <div class="query-subject">${q.subject}</div>
+          <span class="badge ${statusClass}">${q.status}</span>
+        </div>
+        <div class="query-msg">${q.message}</div>
+        ${q.reply ? `<div class="query-reply"><strong>Admin Reply:</strong> ${q.reply}</div>` : '<div style="font-size:12px;color:rgba(237,232,223,0.35);margin-top:6px">Awaiting admin reply...</div>'}`;
+            el.appendChild(div);
+          });
+        } catch (err) {
+          console.error(err);
+          el.innerHTML = `<p style="color:#F87171">Error: ${err.message}</p>`;
+        }
+      };
+
+      // ── LOAD STATS ──
+      window.loadStats = async function () {
+        const uid = getUID();
+        if (!uid) return;
+        try {
+          const bSnap = await getDocs(
+            query(collection(db, "bookings"), where("userId", "==", uid)),
+          );
+          const qSnap = await getDocs(
+            query(collection(db, "queries"), where("userId", "==", uid)),
+          );
+          const total = bSnap.size;
+          const confirmed = bSnap.docs.filter(
+            (d) => d.data().status === "Confirmed",
+          ).length;
+          const openQ = qSnap.docs.filter(
+            (d) => d.data().status === "Open",
+          ).length;
+          document.getElementById("statTotal").textContent = total;
+          document.getElementById("statActive").textContent = confirmed;
+          document.getElementById("statQueries").textContent = openQ;
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      // Init
+      document.addEventListener("DOMContentLoaded", () => {
+        loadStats();
+        loadBookings();
+        loadQueries();
+      });
+    </script>
+  </body>
+</html>

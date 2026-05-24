@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocPath(userId) {
+      return /databases/$(database)/documents/users/$(userId);
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(userDocPath(request.auth.uid))
+        && get(userDocPath(request.auth.uid)).data.role == "admin";
+    }
+
+    function onlyFieldsAllowed(allowedFields) {
+      return request.resource.data.keys().hasOnly(allowedFields);
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /rooms/{roomId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isOwner(request.resource.data.userId)
+        && onlyFieldsAllowed([
+          "bookingId",
+          "userId",
+          "userName",
+          "roomType",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "totalAmount",
+          "guests",
+          "specialRequests",
+          "status",
+          "createdAt"
+        ]);
+      allow update, delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /queries/{queryId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && onlyFieldsAllowed([
+          "queryId",
+          "userId",
+          "userName",
+          "subject",
+          "message",
+          "reply",
+          "status",
+          "createdAt"
+        ]);
+      allow update: if (isOwner(resource.data.userId)
+          && request.resource.data.userId == resource.data.userId)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).changedKeys().hasOnly(["reply", "status", "repliedAt"]));
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+  }
+}

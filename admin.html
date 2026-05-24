@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrandStay — Admin Portal</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #0a0806;
+        --sidebar: #070503;
+        --gold: #c9a84c;
+        --gold2: #e8c96a;
+        --cream: #ede8df;
+        --border: rgba(201, 168, 76, 0.15);
+        --muted: rgba(237, 232, 223, 0.06);
+        --red: #f87171;
+        --green: #4ade80;
+        --blue: #60a5fa;
+      }
+      html,
+      body {
+        height: 100%;
+        background: var(--bg);
+        color: var(--cream);
+        font-family: "Outfit", sans-serif;
+      }
+      .shell {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* ── SIDEBAR ── */
+      .sidebar {
+        width: 250px;
+        background: var(--sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .sidebar-top {
+        padding: 24px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .admin-brand {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 22px;
+        color: var(--gold);
+        margin-bottom: 4px;
+      }
+      .admin-sub {
+        font-size: 11px;
+        color: rgba(237, 232, 223, 0.35);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .nav {
+        padding: 16px 12px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .nav-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(237, 232, 223, 0.25);
+        padding: 12px 8px 6px;
+      }
+      .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: none;
+        border: none;
+        color: rgba(237, 232, 223, 0.65);
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        width: 100%;
+        text-align: left;
+        transition: all 0.18s;
+        position: relative;
+      }
+      .nav-btn:hover {
+        background: rgba(201, 168, 76, 0.08);
+        color: var(--cream);
+      }
+      .nav-btn.active {
+        background: rgba(201, 168, 76, 0.14);
+        color: var(--gold);
+      }
+      .nav-btn .ico {
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+      }
+      .nav-badge {
+        margin-left: auto;
+        background: rgba(201, 168, 76, 0.2);
+        color: var(--gold);
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 99px;
+        font-weight: 600;
+      }
+      .nav-badge.red {
+        background: rgba(248, 113, 113, 0.2);
+        color: var(--red);
+      }
+      .sidebar-footer {
+        padding: 16px 12px;
+        border-top: 1px solid var(--border);
+      }
+      .exit-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: none;
+        border: 1px solid rgba(237, 232, 223, 0.06);
+        color: rgba(237, 232, 223, 0.5);
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        width: 100%;
+        transition: all 0.2s;
+      }
+      .exit-btn:hover {
+        background: rgba(248, 113, 113, 0.08);
+        border-color: rgba(248, 113, 113, 0.2);
+        color: var(--red);
+      }
+
+      /* ── MAIN ── */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .topbar {
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.01);
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .admin-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--gold), #e8c96a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2b1f04;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .topbar-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .topbar-sub {
+        font-size: 12px;
+        color: rgba(237, 232, 223, 0.4);
+        margin-top: 1px;
+      }
+      .live-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(74, 222, 128, 0.08);
+        border: 1px solid rgba(74, 222, 128, 0.2);
+        color: var(--green);
+        padding: 6px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      .content {
+        flex: 1;
+        padding: 24px 28px;
+        overflow-y: auto;
+      }
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+      .sec-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 28px;
+        color: var(--gold);
+        margin-bottom: 6px;
+      }
+      .sec-sub {
+        font-size: 13px;
+        color: rgba(237, 232, 223, 0.4);
+        margin-bottom: 24px;
+      }
+
+      /* ── STAT CARDS ── */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        transition: border-color 0.2s;
+      }
+      .stat-card:hover {
+        border-color: rgba(201, 168, 76, 0.3);
+      }
+      .stat-icon {
+        font-size: 22px;
+        margin-bottom: 10px;
+      }
+      .stat-num {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 36px;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: rgba(237, 232, 223, 0.4);
+        margin-top: 6px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .stat-change {
+        font-size: 11px;
+        color: var(--green);
+        margin-top: 4px;
+      }
+
+      /* ── TABLE ── */
+      .table-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .table-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .table-head h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        padding: 11px 16px;
+        text-align: left;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba(237, 232, 223, 0.35);
+        background: rgba(255, 255, 255, 0.01);
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 13px 16px;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      tr:last-child td {
+        border: none;
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .empty-row td {
+        text-align: center;
+        padding: 36px;
+        color: rgba(237, 232, 223, 0.3);
+      }
+
+      /* ── BADGES ── */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .badge-green {
+        background: rgba(74, 222, 128, 0.12);
+        color: var(--green);
+      }
+      .badge-gold {
+        background: rgba(201, 168, 76, 0.12);
+        color: var(--gold);
+      }
+      .badge-red {
+        background: rgba(248, 113, 113, 0.12);
+        color: var(--red);
+      }
+      .badge-blue {
+        background: rgba(96, 165, 250, 0.12);
+        color: var(--blue);
+      }
+      .badge-gray {
+        background: rgba(237, 232, 223, 0.06);
+        color: rgba(237, 232, 223, 0.5);
+      }
+
+      /* ── BUTTONS ── */
+      .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--cream);
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold), #a87c2a);
+        color: #1c1306;
+        border: none;
+        font-weight: 600;
+      }
+      .btn-gold:hover {
+        opacity: 0.9;
+      }
+      .btn-red {
+        background: rgba(248, 113, 113, 0.1);
+        border-color: rgba(248, 113, 113, 0.2);
+        color: var(--red);
+      }
+      .btn-red:hover {
+        background: rgba(248, 113, 113, 0.2);
+      }
+      .btn-green {
+        background: rgba(74, 222, 128, 0.1);
+        border-color: rgba(74, 222, 128, 0.2);
+        color: var(--green);
+      }
+      .btn-green:hover {
+        background: rgba(74, 222, 128, 0.2);
+      }
+      .btn-sm {
+        padding: 5px 12px;
+        font-size: 11px;
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* ── QUERY CARDS ── */
+      .query-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+      }
+      .query-card:hover {
+        border-color: rgba(201, 168, 76, 0.25);
+      }
+      .query-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .query-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .query-user {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .query-subject {
+        font-size: 12px;
+        color: rgba(237, 232, 223, 0.5);
+      }
+      .query-msg {
+        font-size: 13px;
+        color: rgba(237, 232, 223, 0.75);
+        line-height: 1.6;
+        margin-bottom: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        padding: 10px 14px;
+        border-radius: 8px;
+      }
+      .query-reply-box {
+        background: rgba(74, 222, 128, 0.06);
+        border-left: 3px solid var(--green);
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        font-size: 13px;
+        color: var(--green);
+        margin-bottom: 10px;
+      }
+      .reply-input-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .reply-input {
+        flex: 1;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        color: var(--cream);
+        font-family: "Outfit", sans-serif;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .reply-input:focus {
+        border-color: var(--gold);
+      }
+
+      /* ── ALERT ── */
+      .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      .alert.show {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .alert-success {
+        background: rgba(74, 222, 128, 0.1);
+        border: 1px solid rgba(74, 222, 128, 0.25);
+        color: var(--green);
+      }
+      .alert-error {
+        background: rgba(248, 113, 113, 0.1);
+        border: 1px solid rgba(248, 113, 113, 0.25);
+        color: var(--red);
+      }
+
+      /* ── ACTIVITY ── */
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .activity-item:last-child {
+        border: none;
+      }
+      .activity-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+      .activity-text {
+        font-size: 13px;
+        flex: 1;
+      }
+      .activity-time {
+        font-size: 11px;
+        color: rgba(237, 232, 223, 0.3);
+        white-space: nowrap;
+      }
+
+      /* ── ROOM CARDS ── */
+      .room-mgmt-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .room-mgmt-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        transition: border-color 0.2s;
+      }
+      .room-mgmt-card:hover {
+        border-color: rgba(201, 168, 76, 0.3);
+      }
+      .room-banner {
+        font-size: 36px;
+        margin-bottom: 12px;
+      }
+      .room-type {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .room-price-tag {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 22px;
+        color: var(--gold);
+        margin-bottom: 12px;
+      }
+      .room-attrs {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .room-attr {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: rgba(237, 232, 223, 0.6);
+      }
+
+      /* ── SPINNER ── */
+      .spinner {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 2px solid rgba(201, 168, 76, 0.2);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── MODAL ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-overlay.show {
+        display: flex;
+      }
+      .modal {
+        background: #181410;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        width: 100%;
+        max-width: 440px;
+      }
+      .modal h3 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 22px;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .modal p {
+        font-size: 13px;
+        color: rgba(237, 232, 223, 0.6);
+        margin-bottom: 20px;
+      }
+      .modal-btns {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 900px) {
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .room-mgmt-grid {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          display: none;
+        }
+        .content {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- ── SIDEBAR ── -->
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="admin-brand">⚙ GrandStay</div>
+          <div class="admin-sub">Admin Portal</div>
+        </div>
+        <nav class="nav">
+          <div class="nav-label">Main</div>
+          <button class="nav-btn active" onclick="showSec('dashboard', this)">
+            <span class="ico">📊</span>Dashboard
+          </button>
+          <button class="nav-btn" onclick="showSec('bookings', this)">
+            <span class="ico">📅</span>All Bookings<span
+              class="nav-badge"
+              id="nb-bookings"
+              >0</span
+            >
+          </button>
+          <button class="nav-btn" onclick="showSec('users', this)">
+            <span class="ico">👥</span>Users<span
+              class="nav-badge"
+              id="nb-users"
+              >0</span
+            >
+          </button>
+          <button class="nav-btn" onclick="showSec('queries', this)">
+            <span class="ico">💬</span>Queries<span
+              class="nav-badge red"
+              id="nb-queries"
+              >0</span
+            >
+          </button>
+          <div class="nav-label">Hotel</div>
+          <button class="nav-btn" onclick="showSec('rooms', this)">
+            <span class="ico">🛏</span>Rooms
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="exit-btn" onclick="doExit()">🚪 Exit Admin</button>
+        </div>
+      </aside>
+
+      <!-- ── MAIN ── -->
+      <div class="main">
+        <div class="topbar">
+          <div class="topbar-left">
+            <div class="admin-avatar">A</div>
+            <div>
+              <div class="topbar-title" id="adminName">Administrator</div>
+              <div class="topbar-sub">
+                Full access · <span id="adminEmail">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="live-badge">
+            <div class="live-dot"></div>
+            Live Database
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- ── DASHBOARD ── -->
+          <div id="sec-dashboard" class="section active">
+            <div class="sec-title">Dashboard</div>
+            <div class="sec-sub">Real-time overview of hotel operations</div>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-num" id="st-bookings">—</div>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-change" id="st-confirmed">— confirmed</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-num" id="st-users">—</div>
+                <div class="stat-label">Registered Users</div>
+                <div class="stat-change">Guests on platform</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">💬</div>
+                <div class="stat-num" id="st-queries">—</div>
+                <div class="stat-label">Open Queries</div>
+                <div class="stat-change" id="st-resolved">— resolved</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-num" id="st-revenue">—</div>
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-change">From all bookings</div>
+              </div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="table-card">
+              <div class="table-head">
+                <h3>Recent Bookings</h3>
+                <button class="btn btn-sm" onclick="showSec('bookings', null)">
+                  View All →
+                </button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-bookings-tbody">
+                  <tr class="empty-row">
+                    <td colspan="5"><span class="spinner"></span>Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Recent Queries -->
+            <div class="table-card">
+              <div class="table-head">
+                <h3>Recent Queries</h3>
+                <button class="btn btn-sm" onclick="showSec('queries', null)">
+                  View All →
+                </button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Guest</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-queries-tbody">
+                  <tr class="empty-row">
+                    <td colspan="4"><span class="spinner"></span>Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ── ALL BOOKINGS ── -->
+          <div id="sec-bookings" class="section">
+            <div class="sec-title">All Bookings</div>
+            <div class="sec-sub">
+              Every reservation made through the platform
+            </div>
+            <div id="bookings-alert" class="alert"></div>
+            <div class="table-card">
+              <div class="table-head">
+                <h3>Bookings Database</h3>
+                <span
+                  id="bookings-count"
+                  style="font-size: 12px; color: rgba(237, 232, 223, 0.4)"
+                  >Loading...</span
+                >
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Nights</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="all-bookings-tbody">
+                  <tr class="empty-row">
+                    <td colspan="9"><span class="spinner"></span>Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ── USERS ── -->
+          <div id="sec-users" class="section">
+            <div class="sec-title">Registered Users</div>
+            <div class="sec-sub">All users signed up on the platform</div>
+            <div class="table-card">
+              <div class="table-head">
+                <h3>Users Database</h3>
+                <span
+                  id="users-count"
+                  style="font-size: 12px; color: rgba(237, 232, 223, 0.4)"
+                  >Loading...</span
+                >
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    <th>Bookings</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody">
+                  <tr class="empty-row">
+                    <td colspan="6"><span class="spinner"></span>Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ── QUERIES ── -->
+          <div id="sec-queries" class="section">
+            <div class="sec-title">Guest Queries</div>
+            <div class="sec-sub">Reply to guest support requests</div>
+            <div id="queries-alert" class="alert"></div>
+            <div id="queries-list">
+              <p style="color: rgba(237, 232, 223, 0.4)">
+                <span class="spinner"></span>Loading queries...
+              </p>
+            </div>
+          </div>
+
+          <!-- ── ROOMS ── -->
+          <div id="sec-rooms" class="section">
+            <div class="sec-title">Room Management</div>
+            <div class="sec-sub">Manage room availability and pricing</div>
+            <div class="room-mgmt-grid">
+              <div class="room-mgmt-card">
+                <div class="room-banner">🛏️</div>
+                <div class="room-type">Standard Room</div>
+                <div class="room-price-tag">
+                  ₹2,500
+                  <span
+                    style="
+                      font-size: 13px;
+                      color: rgba(237, 232, 223, 0.4);
+                      font-family: &quot;Outfit&quot;, sans-serif;
+                    "
+                    >/night</span
+                  >
+                </div>
+                <div class="room-attrs">
+                  <div class="room-attr">
+                    <span>Capacity</span><span>2 Guests</span>
+                  </div>
+                  <div class="room-attr">
+                    <span>View</span><span>City View</span>
+                  </div>
+                  <div class="room-attr">
+                    <span>Amenities</span><span>WiFi, AC, TV</span>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span class="badge badge-green" id="room1-status"
+                    >Available</span
+                  >
+                  <button
+                    class="btn btn-sm"
+                    onclick="toggleRoom('room1-status', this)"
+                  >
+                    Toggle Status
+                  </button>
+                </div>
+              </div>
+              <div class="room-mgmt-card">
+                <div class="room-banner">🛎️</div>
+                <div class="room-type">Deluxe Room</div>
+                <div class="room-price-tag">
+                  ₹4,200
+                  <span
+                    style="
+                      font-size: 13px;
+                      color: rgba(237, 232, 223, 0.4);
+                      font-family: &quot;Outfit&quot;, sans-serif;
+                    "
+                    >/night</span
+                  >
+                </div>
+                <div class="room-attrs">
+                  <div class="room-attr">
+                    <span>Capacity</span><span>3 Guests</span>
+                  </div>
+                  <div class="room-attr">
+                    <span>View</span><span>Sea View</span>
+                  </div>
+                  <div class="room-attr">
+                    <span>Amenities</span><span>Bathtub, Breakfast</span>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span class="badge badge-green" id="room2-status"
+                    >Available</span
+                  >
+                  <button
+                    class="btn btn-sm"
+                    onclick="toggleRoom('room2-status', this)"
+                  >
+                    Toggle Status
+                  </button>
+                </div>
+              </div>
+              <div class="room-mgmt-card">
+                <div class="room-banner">🏰</div>
+                <div class="room-type">Presidential Suite</div>
+                <div class="room-price-tag">
+                  ₹9,800
+                  <span
+                    style="
+                      font-size: 13px;
+                      color: rgba(237, 232, 223, 0.4);
+                      font-family: &quot;Outfit&quot;, sans-serif;
+                    "
+                    >/night</span
+                  >
+                </div>
+                <div class="room-attrs">
+                  <div class="room-attr">
+                    <span>Capacity</span><span>4 Guests</span>
+                  </div>
+                  <div class="room-attr">
+                    <span>View</span><span>Panoramic</span>
+                  </div>
+                  <div class="room-attr">
+                    <span>Amenities</span><span>Jacuzzi, Butler</span>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span class="badge badge-green" id="room3-status"
+                    >Available</span
+                  >
+                  <button
+                    class="btn btn-sm"
+                    onclick="toggleRoom('room3-status', this)"
+                  >
+                    Toggle Status
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANCEL CONFIRM MODAL -->
+    <div class="modal-overlay" id="cancel-modal">
+      <div class="modal">
+        <h3>Cancel Booking?</h3>
+        <p>
+          Are you sure you want to cancel this booking? This action cannot be
+          undone.
+        </p>
+        <div class="modal-btns">
+          <button class="btn" onclick="closeModal()">Keep Booking</button>
+          <button class="btn btn-red" id="confirm-cancel-btn">
+            Yes, Cancel It
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLAIN SCRIPT ── -->
+    <script>
+      function showSec(id, btn) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById("sec-" + id).classList.add("active");
+        if (btn) {
+          document
+            .querySelectorAll(".nav-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        }
+        if (id === "bookings") loadAllBookings();
+        if (id === "users") loadAllUsers();
+        if (id === "queries") loadAllQueries();
+      }
+
+      function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = "alert alert-" + type + " show";
+        el.textContent = msg;
+        setTimeout(() => el.classList.remove("show"), 4000);
+      }
+
+      function toggleRoom(statusId, btn) {
+        const el = document.getElementById(statusId);
+        if (el.textContent === "Available") {
+          el.textContent = "Occupied";
+          el.className = "badge badge-red";
+        } else {
+          el.textContent = "Available";
+          el.className = "badge badge-green";
+        }
+      }
+
+      let cancelBookingId = null;
+      function openCancelModal(id) {
+        cancelBookingId = id;
+        document.getElementById("cancel-modal").classList.add("show");
+      }
+      function closeModal() {
+        document.getElementById("cancel-modal").classList.remove("show");
+        cancelBookingId = null;
+      }
+
+      function loadAdminUser() {
+        try {
+          const u = JSON.parse(localStorage.getItem("currentUser") || "null");
+          if (u) {
+            document.getElementById("adminName").textContent =
+              u.name || "Administrator";
+            document.getElementById("adminEmail").textContent = u.email || "—";
+          }
+        } catch (e) {}
+      }
+
+      window.doExit = function () {
+        window.location.href = "login.html";
+      };
+
+      // Placeholders overwritten by module
+      window.loadAllBookings = function () {};
+      window.loadAllUsers = function () {};
+      window.loadAllQueries = function () {};
+      window.loadDashboard = function () {};
+    </script>
+
+    <!-- ── MODULE SCRIPT ── -->
+    <script type="module">
+      import {
+        initializeApp,
+        getApps,
+      } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+      import {
+        getAuth,
+        signOut,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        getDocs,
+        doc,
+        updateDoc,
+        query,
+        orderBy,
+        where,
+        getDoc,
+      } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB9XlboSYCC8MkUPlxI99jdiFedNqyy9Ig",
+        authDomain: "hotel-management-fc2c3.firebaseapp.com",
+        projectId: "hotel-management-fc2c3",
+        storageBucket: "hotel-management-fc2c3.firebasestorage.app",
+        messagingSenderId: "1033486724021",
+        appId: "1:1033486724021:web:00c9a8d77f6bd2cf6447fc",
+      };
+
+      const app = getApps().length
+        ? getApps()[0]
+        : initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      // ── AUTH GUARD — admin only ──
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (!snap.exists() || snap.data().role !== "admin") {
+          window.location.href = "dashboard.html";
+        }
+      });
+
+      window.doExit = async function () {
+        await signOut(auth);
+        localStorage.removeItem("currentUser");
+        window.location.href = "login.html";
+      };
+
+      // ── LOAD DASHBOARD STATS ──
+      async function loadDashboard() {
+        try {
+          const [bSnap, uSnap, qSnap] = await Promise.all([
+            getDocs(collection(db, "bookings")),
+            getDocs(collection(db, "users")),
+            getDocs(collection(db, "queries")),
+          ]);
+
+          const bookings = bSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const users = uSnap.docs.map((d) => d.data());
+          const queries = qSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+          const confirmed = bookings.filter(
+            (b) => b.status === "Confirmed",
+          ).length;
+          const openQ = queries.filter((q) => q.status === "Open").length;
+          const resolvedQ = queries.filter(
+            (q) => q.status === "Resolved",
+          ).length;
+          const revenue = bookings
+            .filter((b) => b.status === "Confirmed")
+            .reduce((s, b) => s + (b.totalAmount || 0), 0);
+
+          document.getElementById("st-bookings").textContent = bookings.length;
+          document.getElementById("st-confirmed").textContent =
+            confirmed + " confirmed";
+          document.getElementById("st-users").textContent = users.length;
+          document.getElementById("st-queries").textContent = openQ;
+          document.getElementById("st-resolved").textContent =
+            resolvedQ + " resolved";
+          document.getElementById("st-revenue").textContent =
+            revenue >= 1000
+              ? "₹" + (revenue / 1000).toFixed(1) + "K"
+              : "₹" + revenue;
+
+          // Sidebar badges
+          document.getElementById("nb-bookings").textContent = bookings.length;
+          document.getElementById("nb-users").textContent = users.length;
+          document.getElementById("nb-queries").textContent = openQ;
+
+          // Recent bookings table (last 5)
+          const recent = bookings.slice(-5).reverse();
+          const rb = document.getElementById("recent-bookings-tbody");
+          if (!recent.length) {
+            rb.innerHTML =
+              '<tr class="empty-row"><td colspan="5">No bookings yet</td></tr>';
+          } else {
+            rb.innerHTML = recent
+              .map(
+                (b) => `
+        <tr>
+          <td><strong>${b.userName || "—"}</strong></td>
+          <td>${b.roomType || "—"}</td>
+          <td>${b.checkIn || "—"}</td>
+          <td>₹${(b.totalAmount || 0).toLocaleString()}</td>
+          <td><span class="badge ${b.status === "Confirmed" ? "badge-green" : b.status === "Cancelled" ? "badge-red" : "badge-gold"}">${b.status || "—"}</span></td>
+        </tr>`,
+              )
+              .join("");
+          }
+
+          // Recent queries table (last 5 open)
+          const recentQ = queries
+            .filter((q) => q.status === "Open")
+            .slice(-5)
+            .reverse();
+          const rq = document.getElementById("recent-queries-tbody");
+          if (!recentQ.length) {
+            rq.innerHTML =
+              '<tr class="empty-row"><td colspan="4">No open queries</td></tr>';
+          } else {
+            rq.innerHTML = recentQ
+              .map(
+                (q) => `
+        <tr>
+          <td><strong>${q.userName || "—"}</strong></td>
+          <td>${q.subject || "—"}</td>
+          <td><span class="badge badge-gold">Open</span></td>
+          <td><button class="btn btn-sm btn-gold" onclick="showSec('queries',null)">Reply →</button></td>
+        </tr>`,
+              )
+              .join("");
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // ── ALL BOOKINGS ──
+      window.loadAllBookings = async function () {
+        const tbody = document.getElementById("all-bookings-tbody");
+        tbody.innerHTML =
+          '<tr class="empty-row"><td colspan="9"><span class="spinner"></span>Loading...</td></tr>';
+        try {
+          let snap;
+          try {
+            snap = await getDocs(
+              query(collection(db, "bookings"), orderBy("createdAt", "desc")),
+            );
+          } catch {
+            snap = await getDocs(collection(db, "bookings"));
+          }
+
+          document.getElementById("bookings-count").textContent =
+            snap.size + " total records";
+          document.getElementById("nb-bookings").textContent = snap.size;
+
+          if (snap.empty) {
+            tbody.innerHTML =
+              '<tr class="empty-row"><td colspan="9">No bookings in database</td></tr>';
+            return;
+          }
+          tbody.innerHTML = "";
+          snap.forEach((d) => {
+            const b = d.data();
+            const statusClass =
+              b.status === "Confirmed"
+                ? "badge-green"
+                : b.status === "Cancelled"
+                  ? "badge-red"
+                  : "badge-gold";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td style="font-size:11px;color:rgba(237,232,223,0.4)">${d.id.slice(0, 8)}…</td>
+        <td><strong>${b.userName || "—"}</strong><br><span style="font-size:11px;color:rgba(237,232,223,0.4)">${b.userId?.slice(0, 8) || ""}…</span></td>
+        <td>${b.roomType || "—"}</td>
+        <td>${b.checkIn || "—"}</td>
+        <td>${b.checkOut || "—"}</td>
+        <td>${b.nights || "—"}</td>
+        <td><strong>₹${(b.totalAmount || 0).toLocaleString()}</strong></td>
+        <td><span class="badge ${statusClass}">${b.status || "—"}</span></td>
+        <td>
+          ${
+            b.status === "Confirmed"
+              ? `<button class="btn btn-sm btn-red" onclick="openCancelModal('${d.id}')">Cancel</button>`
+              : `<button class="btn btn-sm" disabled>${b.status}</button>`
+          }
+        </td>`;
+            tbody.appendChild(tr);
+          });
+
+          // Wire cancel modal confirm button
+          document.getElementById("confirm-cancel-btn").onclick = async () => {
+            if (!cancelBookingId) return;
+            try {
+              await updateDoc(doc(db, "bookings", cancelBookingId), {
+                status: "Cancelled",
+              });
+              closeModal();
+              showAlert(
+                "bookings-alert",
+                "success",
+                "Booking cancelled successfully.",
+              );
+              loadAllBookings();
+              loadDashboard();
+            } catch (err) {
+              showAlert("bookings-alert", "error", "Error: " + err.message);
+            }
+          };
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="9" style="color:var(--red)">Error: ${err.message}</td></tr>`;
+        }
+      };
+
+      // ── ALL USERS ──
+      window.loadAllUsers = async function () {
+        const tbody = document.getElementById("users-tbody");
+        tbody.innerHTML =
+          '<tr class="empty-row"><td colspan="6"><span class="spinner"></span>Loading...</td></tr>';
+        try {
+          const [uSnap, bSnap] = await Promise.all([
+            getDocs(collection(db, "users")),
+            getDocs(collection(db, "bookings")),
+          ]);
+
+          document.getElementById("users-count").textContent =
+            uSnap.size + " registered users";
+          document.getElementById("nb-users").textContent = uSnap.size;
+
+          if (uSnap.empty) {
+            tbody.innerHTML =
+              '<tr class="empty-row"><td colspan="6">No users registered yet</td></tr>';
+            return;
+          }
+
+          const bookingsByUser = {};
+          bSnap.forEach((d) => {
+            const uid = d.data().userId;
+            if (uid) bookingsByUser[uid] = (bookingsByUser[uid] || 0) + 1;
+          });
+
+          tbody.innerHTML = "";
+          uSnap.forEach((d) => {
+            const u = d.data();
+            const roleClass = u.role === "admin" ? "badge-red" : "badge-gold";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td><strong>${u.name || "—"}</strong></td>
+        <td style="color:rgba(237,232,223,0.7)">${u.email || "—"}</td>
+        <td>${u.phone || "—"}</td>
+        <td><span class="badge ${roleClass}">${u.role || "guest"}</span></td>
+        <td style="color:rgba(237,232,223,0.5)">${u.createdAt || "—"}</td>
+        <td><span class="badge badge-blue">${bookingsByUser[u.uid] || 0} bookings</span></td>`;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="6" style="color:var(--red)">Error: ${err.message}</td></tr>`;
+        }
+      };
+
+      // ── ALL QUERIES ──
+      window.loadAllQueries = async function () {
+        const el = document.getElementById("queries-list");
+        el.innerHTML =
+          '<p style="color:rgba(237,232,223,0.4)"><span class="spinner"></span>Loading queries...</p>';
+        try {
+          let snap;
+          try {
+            snap = await getDocs(
+              query(collection(db, "queries"), orderBy("createdAt", "desc")),
+            );
+          } catch {
+            snap = await getDocs(collection(db, "queries"));
+          }
+
+          document.getElementById("nb-queries").textContent = snap.docs.filter(
+            (d) => d.data().status === "Open",
+          ).length;
+
+          if (snap.empty) {
+            el.innerHTML =
+              '<p style="color:rgba(237,232,223,0.4)">No queries submitted yet.</p>';
+            return;
+          }
+          el.innerHTML = "";
+          snap.forEach((d) => {
+            const q = d.data();
+            const statusClass =
+              q.status === "Open" ? "badge-gold" : "badge-green";
+            const card = document.createElement("div");
+            card.className = "query-card";
+            card.id = "qcard-" + d.id;
+            card.innerHTML = `
+        <div class="query-top">
+          <div class="query-info">
+            <strong class="query-user">👤 ${q.userName || "Unknown"}</strong>
+            <span class="query-subject">· ${q.subject || "General"}</span>
+          </div>
+          <span class="badge ${statusClass}">${q.status}</span>
+        </div>
+        <div class="query-msg">${q.message}</div>
+        ${
+          q.reply
+            ? `<div class="query-reply-box">✅ <strong>Your Reply:</strong> ${q.reply}</div>`
+            : `<div class="reply-input-row">
+               <input class="reply-input" id="reply-${d.id}" placeholder="Type your reply to this guest...">
+               <button class="btn btn-gold" onclick="sendReply('${d.id}')">Send Reply</button>
+             </div>`
+        }`;
+            el.appendChild(card);
+          });
+        } catch (err) {
+          console.error(err);
+          el.innerHTML = `<p style="color:var(--red)">Error: ${err.message}</p>`;
+        }
+      };
+
+      // ── SEND REPLY ──
+      window.sendReply = async function (queryId) {
+        const input = document.getElementById("reply-" + queryId);
+        const reply = input?.value?.trim();
+        if (!reply) {
+          showAlert("queries-alert", "error", "Please type a reply first.");
+          return;
+        }
+        try {
+          await updateDoc(doc(db, "queries", queryId), {
+            reply,
+            status: "Resolved",
+          });
+          showAlert("queries-alert", "success", "✅ Reply sent successfully!");
+          loadAllQueries();
+          loadDashboard();
+        } catch (err) {
+          showAlert("queries-alert", "error", "Error: " + err.message);
+        }
+      };
+
+      // Init
+      document.addEventListener("DOMContentLoaded", () => {
+        loadAdminUser();
+        loadDashboard();
+      });
+    </script>
+  </body>
+</html>
